@@ -98,4 +98,45 @@ public class GrafoModel {
         int e = calcularArestasEmComum().size();
         return (2.0 * e) / (n * (n - 1));
     }
+    // Algoritmo Clássico 1: Busca em Largura (BFS) para contar componentes conexos
+    public int contarComponentesConexos() {
+        Set<String> visitados = new HashSet<>();
+        int componentes = 0;
+
+        for (String aluno : getAlunos()) {
+            if (!visitados.contains(aluno)) {
+                componentes++;
+                executarBFS(aluno, visitados);
+            }
+        }
+        return componentes;
+    }
+
+    private void executarBFS(String inicio, Set<String> visitados) {
+        Queue<String> fila = new LinkedList<>();
+        Map<String, Set<String>> adj = construirListaAdjacencia();
+
+        visitados.add(inicio);
+        fila.add(inicio);
+
+        while (!fila.isEmpty()) {
+            String atual = fila.poll();
+            for (String vizinho : adj.getOrDefault(atual, Collections.emptySet())) {
+                if (!visitados.contains(vizinho)) {
+                    visitados.add(vizinho);
+                    fila.add(vizinho);
+                }
+            }
+        }
+    }
+
+    private Map<String, Set<String>> construirListaAdjacencia() {
+        Map<String, Set<String>> adj = new HashMap<>();
+        for (String a : getAlunos()) adj.put(a, new HashSet<>());
+        for (Aresta aresta : calcularArestasEmComum()) {
+            adj.get(aresta.origem).add(aresta.destino);
+            adj.get(aresta.destino).add(aresta.origem);
+        }
+        return adj;
+    }
 }
